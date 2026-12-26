@@ -38,7 +38,10 @@
           "maxKeyLoss": 0
         },
         "by-country": {
-          "key": "month,country",
+          "key": [
+            "month",
+            "country"
+          ],
           "dateField": "month",
           "maxKeyLoss": 0
         }
@@ -535,9 +538,9 @@
               "fontSize": 13,
               "fontWeight": 600,
               "color": "#6b7280",
-              "align": "center",
-              "dx": 0,
-              "dy": 18
+              "align": "right",
+              "dx": -8,
+              "dy": 0
             },
             "encoding": {
               "x": {
