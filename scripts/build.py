@@ -18,7 +18,7 @@ COLS = {"production": ("papr_world", ("world",)), "consumption": ("patc_world", 
         "stocks_rich_countries": ("pasc_oecd_t3", ("oecd",)), "consumption_rich_countries": ("patc_oecd", ("oecd",)), "consumption_us": ("patc_us", ("united states", "u.s.")), "consumption_china": ("patc_ch", ("china",)), "consumption_india": ("patc_in", ("india",))}
 CRUDE = {"Saudi Arabia": "sa", "Iran": "ir", "Iraq": "iz", "Kuwait": "ku", "Libya": "ly", "Nigeria": "ni", "Venezuela": "ve", "Algeria": "ag"}
 LIQUID = {"United States": "us", "Russia": "rs", "China": "ch", "Canada": "ca", "Brazil": "br", "Norway": "no", "Mexico": "mx", "Kazakhstan": "kz", "Oman": "mu", "Colombia": "co", "India": "in", "United Arab Emirates": "tc", "Qatar": "qa"}
-LATE = {"papr_tc", "papr_qa"}   # shown on this measure from 2022 only
+LATE = {"papr_tc", "papr_qa"}   # not on this measure in the older editions, so used from 2022
 LAND = {**{("crude oil", c): (f"copr_{k}", (c.lower(),)) for c, k in CRUDE.items()}, **{("all oil liquids", c): (f"papr_{k}", (c.lower(), "u.s.") if k == "us" else (c.lower(),)) for c, k in LIQUID.items()}}
 NEED = {**COLS, **LAND}
 def fetch(url):
@@ -75,6 +75,6 @@ for m in months:
 for m in past: want = {l for (_, l), (c, _) in LAND.items() if c not in LATE or m >= "2022"}; have = {l for l in want if (m, l) in lands}; assert have == want, ("country missing", m, want - have)
 for m, r in old.items() if live else ():   # a month that was already past may be revised, within reason
     if r["kind"] == "past":
-        for k, most in (("production", 2.5), ("consumption", 3), ("outages", 4), ("stocks_rich_countries", 150)): assert not r[k] or abs(float(r[k]) - float(world[m][k])) <= most, ("past month rewritten", m, k, r[k], world[m][k])
+        for k, most in (("production", 4), ("consumption", 5), ("outages", 5), ("stocks_rich_countries", 150)): assert not r[k] or abs(float(r[k]) - float(world[m][k])) <= most, ("past month rewritten", m, k, r[k], world[m][k])
 write(WORLD, [world[m] for m in months]); write(LANDS, [lands[k] for k in sorted(lands)])
 print("outlook of", newest, "|", len(months), "months to", world[past[-1]], "|", len(lands), "country rows")

@@ -89,7 +89,7 @@
           {
             "name": "outages",
             "type": "number",
-            "description": "Output lost to unplanned outages, OPEC and other countries together, million barrels a day. Past months only, from January 2011."
+            "description": "Output lost to unplanned outages, OPEC and other countries together, million barrels a day. Crude oil only for OPEC countries, all oil liquids for the others. Past months only, from January 2011."
           },
           {
             "name": "outages_opec",
@@ -109,7 +109,7 @@
           {
             "name": "consumption_rich_countries",
             "type": "number",
-            "description": "Used in the 38 OECD countries, million barrels a day."
+            "description": "Used in rich countries, the members of the OECD as the EIA counts them (36 in the newest edition), million barrels a day."
           },
           {
             "name": "consumption_us",
