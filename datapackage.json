@@ -1,0 +1,629 @@
+{
+  "name": "world-oil-supply-and-demand",
+  "title": "World Oil Supply, Demand and Outages, Monthly",
+  "description": "The world lost 16 million barrels a day of oil output in May 2026, three times as much as in any month from 2011 to 2025. Oil produced, used and lost to outages, with stocks and output for 21 countries, every month since 2010 and forecast to 2027.",
+  "keywords": [
+    "world oil production",
+    "world oil demand",
+    "oil supply",
+    "oil outages",
+    "OPEC spare capacity",
+    "Strait of Hormuz",
+    "oil surplus",
+    "Saudi oil production"
+  ],
+  "licenses": [
+    {
+      "name": "US-PD",
+      "title": "Public domain (US government)",
+      "path": "https://www.eia.gov/about/copyrights_reuse.php"
+    }
+  ],
+  "sources": [
+    {
+      "title": "US Energy Information Administration, Short-Term Energy Outlook",
+      "path": "https://www.eia.gov/outlooks/steo/"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "maxLagDays": 85,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "world": {
+          "key": "month",
+          "dateField": "month",
+          "maxKeyLoss": 0
+        },
+        "by-country": {
+          "key": "month,country",
+          "dateField": "month",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "world",
+      "path": "data/world.csv",
+      "title": "World oil supply, demand, outages and stocks by month",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "month"
+        ],
+        "fields": [
+          {
+            "name": "month",
+            "type": "date",
+            "description": "First day of the month."
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "description": "past or forecast. The month an outlook comes out counts as a forecast."
+          },
+          {
+            "name": "production",
+            "type": "number",
+            "description": "Oil and other liquid fuels produced in the world, million barrels a day."
+          },
+          {
+            "name": "consumption",
+            "type": "number",
+            "description": "Oil and other liquid fuels used in the world, million barrels a day."
+          },
+          {
+            "name": "surplus",
+            "type": "number",
+            "description": "Produced minus used, million barrels a day. Below zero, the world draws on its stocks."
+          },
+          {
+            "name": "outages",
+            "type": "number",
+            "description": "Output lost to unplanned outages, OPEC and other countries together, million barrels a day. Past months only, from January 2011."
+          },
+          {
+            "name": "outages_opec",
+            "type": "number",
+            "description": "Output lost in OPEC countries, million barrels a day. Membership as the EIA counts it in the newest outlook that covers the month."
+          },
+          {
+            "name": "outages_other",
+            "type": "number",
+            "description": "Output lost in all other countries, million barrels a day."
+          },
+          {
+            "name": "spare_capacity_opec",
+            "type": "number",
+            "description": "Extra crude oil OPEC countries could pump, million barrels a day."
+          },
+          {
+            "name": "consumption_rich_countries",
+            "type": "number",
+            "description": "Used in the 38 OECD countries, million barrels a day."
+          },
+          {
+            "name": "consumption_us",
+            "type": "number",
+            "description": "Used in the 50 US states, million barrels a day."
+          },
+          {
+            "name": "consumption_china",
+            "type": "number",
+            "description": "Used in China, million barrels a day."
+          },
+          {
+            "name": "consumption_india",
+            "type": "number",
+            "description": "Used in India, million barrels a day."
+          },
+          {
+            "name": "stocks_rich_countries",
+            "type": "integer",
+            "description": "Oil held by companies in OECD countries at the end of the month, million barrels. Government emergency reserves are not included."
+          }
+        ]
+      }
+    },
+    {
+      "name": "by-country",
+      "path": "data/by-country.csv",
+      "title": "Oil output by country and month",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "month",
+          "country"
+        ],
+        "fields": [
+          {
+            "name": "month",
+            "type": "date",
+            "description": "First day of the month. Past months only."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country."
+          },
+          {
+            "name": "what",
+            "type": "string",
+            "description": "crude oil, or all oil liquids (which adds natural gas liquids, biofuels and refinery gains). Compare only rows of the same kind."
+          },
+          {
+            "name": "million_barrels_a_day",
+            "type": "number",
+            "description": "Output, million barrels a day."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "outages",
+      "title": "The world lost 16 million barrels a day of oil output in May 2026. The most in any month from 2011 to 2025 was 5 million",
+      "description": "Oil output lost to unplanned outages, million barrels a day, January 2011 to November 2026. Agreed production cuts are not counted.",
+      "resources": [
+        "world"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.month) ? datum.month : toDate(datum.month + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "datum.kind == 'past'"
+          },
+          {
+            "filter": "datum.day >= '2011-01-01'"
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.outages) && datum.outages !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.outages)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.2,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Oil output lost, million barrels a day",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2026-05-01'"
+              },
+              {
+                "calculate": "toNumber(datum.outages)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'May 2026: 16.3'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dx": -6,
+              "dy": -8
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2020-06-01'"
+              },
+              {
+                "calculate": "toNumber(datum.outages)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'June 2020: 5.2'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "center",
+              "dx": 0,
+              "dy": -14
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "supply-demand",
+      "title": "Oil output fell by 12 million barrels a day in March 2026, more than demand fell in any month of the pandemic",
+      "description": "Oil and other liquid fuels produced and used in the world, million barrels a day, January 2018 to November 2026. The scale does not start at zero.",
+      "resources": [
+        "world"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 340,
+        "transform": [
+          {
+            "calculate": "isDate(datum.month) ? datum.month : toDate(datum.month + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "datum.kind == 'past'"
+          },
+          {
+            "filter": "datum.day >= '2018-01-01'"
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.consumption) && datum.consumption !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.consumption)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.2,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 5,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Used, million barrels a day",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.production) && datum.production !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.production)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.2,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 5,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Produced, million barrels a day",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2020-04-01'"
+              },
+              {
+                "calculate": "toNumber(datum.consumption)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Used'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "center",
+              "dx": 0,
+              "dy": 18
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 5,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2026-05-01'"
+              },
+              {
+                "calculate": "toNumber(datum.production)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Produced'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "center",
+              "dx": -14,
+              "dy": 20
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 5,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
