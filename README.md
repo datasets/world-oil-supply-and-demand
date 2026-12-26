@@ -1,4 +1,4 @@
-The world lost 16 million barrels a day of oil output in May 2026, three times as much as in any month from 2011 to 2025. This dataset shows how much oil the world produces, uses and loses to outages, every month since 2010, with a forecast to the end of 2027.
+The world lost 16 million barrels a day of oil output in May 2026, three times as much as in any month from 2011 to 2025. This dataset shows how much oil the world produces, uses and loses to outages, every month since 2010, with a forecast for the next year or two.
 
 ## What stands out
 
@@ -10,7 +10,7 @@ The world lost 16 million barrels a day of oil output in May 2026, three times a
 
 ## Data
 
-- `data/world.csv`: one row per month, 2010 to 2027. `kind` says whether a month is past or forecast.
+- `data/world.csv`: one row per month from 2010, forecast months included. `kind` says whether a month is past or forecast.
 - `data/by-country.csv`: output of 21 countries, past months only.
 
 "Oil" here means all liquid fuels: crude oil, natural gas liquids, biofuels and what refineries gain in volume.

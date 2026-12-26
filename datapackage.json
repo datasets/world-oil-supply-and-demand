@@ -1,7 +1,7 @@
 {
   "name": "world-oil-supply-and-demand",
   "title": "World Oil Supply, Demand and Outages, Monthly",
-  "description": "The world lost 16 million barrels a day of oil output in May 2026, three times as much as in any month from 2011 to 2025. Oil produced, used and lost to outages, with stocks and output for 21 countries, every month since 2010 and forecast to 2027.",
+  "description": "The world lost 16 million barrels a day of oil output in May 2026, three times as much as in any month from 2011 to 2025. Oil produced, used and lost to outages, with stocks and output for 21 countries, every month since 2010, with a forecast.",
   "keywords": [
     "world oil production",
     "world oil demand",
@@ -174,7 +174,7 @@
     {
       "name": "outages",
       "title": "The world lost 16 million barrels a day of oil output in May 2026. The most in any month from 2011 to 2025 was 5 million",
-      "description": "Oil output lost to unplanned outages, million barrels a day, January 2011 to November 2026. Agreed production cuts are not counted.",
+      "description": "Oil output lost to unplanned outages, million barrels a day, since January 2011. Agreed production cuts are not counted.",
       "resources": [
         "world"
       ],
@@ -375,7 +375,7 @@
     {
       "name": "supply-demand",
       "title": "Oil output fell by 12 million barrels a day in March 2026, more than demand fell in any month of the pandemic",
-      "description": "Oil and other liquid fuels produced and used in the world, million barrels a day, January 2018 to November 2026. The scale does not start at zero.",
+      "description": "Oil and other liquid fuels produced and used in the world, million barrels a day, since January 2018. The scale does not start at zero.",
       "resources": [
         "world"
       ],
